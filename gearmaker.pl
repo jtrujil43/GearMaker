@@ -200,10 +200,20 @@ sub build_gear_mesh {
         my $b = $outline[($i + 1) % $count];
 
         push @triangles,
-          [ [ 0, 0, $thickness ], [ $a->{x}, $a->{y}, $thickness ], [ $b->{x}, $b->{y}, $thickness ] ],
-          [ [ 0, 0, 0 ], [ $b->{x}, $b->{y}, 0 ], [ $a->{x}, $a->{y}, 0 ] ],
-          [ [ $a->{x}, $a->{y}, 0 ], [ $b->{x}, $b->{y}, 0 ], [ $b->{x}, $b->{y}, $thickness ] ],
-          [ [ $a->{x}, $a->{y}, 0 ], [ $b->{x}, $b->{y}, $thickness ], [ $a->{x}, $a->{y}, $thickness ] ];
+          orient_triangle_by_axis(
+            [ [ 0, 0, $thickness ], [ $a->{x}, $a->{y}, $thickness ], [ $b->{x}, $b->{y}, $thickness ] ],
+            'z',
+            1,
+          ),
+          orient_triangle_by_axis(
+            [ [ 0, 0, 0 ], [ $b->{x}, $b->{y}, 0 ], [ $a->{x}, $a->{y}, 0 ] ],
+            'z',
+            0,
+          ),
+          orient_side_triangle(
+            [ [ $a->{x}, $a->{y}, 0 ], [ $b->{x}, $b->{y}, 0 ], [ $b->{x}, $b->{y}, $thickness ] ] ),
+          orient_side_triangle(
+            [ [ $a->{x}, $a->{y}, 0 ], [ $b->{x}, $b->{y}, $thickness ], [ $a->{x}, $a->{y}, $thickness ] ] );
     }
 
     return {
@@ -351,6 +361,32 @@ sub write_ascii_stl {
 
     print {$fh} "endsolid $name\n";
     close $fh or die "Unable to finalize $path: $!\n";
+}
+
+sub orient_triangle_by_axis {
+    my ($triangle, $axis, $want_positive) = @_;
+    my $normal = triangle_normal(@$triangle);
+    my $value = $normal->{$axis};
+
+    if (($want_positive && $value < 0) || (!$want_positive && $value > 0)) {
+        @$triangle = ($triangle->[0], $triangle->[2], $triangle->[1]);
+    }
+
+    return $triangle;
+}
+
+sub orient_side_triangle {
+    my ($triangle) = @_;
+    my $normal = triangle_normal(@$triangle);
+    my $mid_x = ($triangle->[0][0] + $triangle->[1][0] + $triangle->[2][0]) / 3;
+    my $mid_y = ($triangle->[0][1] + $triangle->[1][1] + $triangle->[2][1]) / 3;
+    my $dot = $normal->{x} * $mid_x + $normal->{y} * $mid_y;
+
+    if ($dot < 0) {
+        @$triangle = ($triangle->[0], $triangle->[2], $triangle->[1]);
+    }
+
+    return $triangle;
 }
 
 sub triangle_normal {
