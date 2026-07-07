@@ -9,9 +9,11 @@ GearMaker is a standalone Perl script that reads a simple spur gear specificatio
 
 ## Usage
 
+Run the commands from the repository root:
+
 ```bash
-perl /home/runner/work/GearMaker/GearMaker/gearmaker.pl gear.spec
-perl /home/runner/work/GearMaker/GearMaker/gearmaker.pl --output gear.stl gear.spec
+perl gearmaker.pl gear.spec
+perl gearmaker.pl --output gear.stl gear.spec
 ```
 
 If no output path is provided, the script writes the STL next to the specification file with the same base name and a `.stl` extension.
@@ -53,7 +55,7 @@ arc_steps = 8
 Generate the STL:
 
 ```bash
-perl /home/runner/work/GearMaker/GearMaker/gearmaker.pl --output demo_gear.stl demo_gear.spec
+perl gearmaker.pl --output demo_gear.stl demo_gear.spec
 ```
 
 ## Notes
